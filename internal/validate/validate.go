@@ -6,7 +6,9 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"regexp"
+	"slices"
 	"strings"
 
 	"github.com/santhosh-tekuri/jsonschema/v6"
@@ -87,7 +89,10 @@ func (e *Expect) Output(text string) (string, error) {
 	}
 	v, err := jsonschema.UnmarshalJSON(strings.NewReader(body))
 	if err != nil {
-		return "", fmt.Errorf("output is not valid JSON: %w", err)
+		if errors.Is(err, io.ErrUnexpectedEOF) || errors.Is(err, io.EOF) {
+			return "", errors.New("output is not valid JSON: it ends too early")
+		}
+		return "", errors.New("output is not valid JSON")
 	}
 	if len(e.Schema) > 0 {
 		s, err := compile(e.Schema)
@@ -95,8 +100,34 @@ func (e *Expect) Output(text string) (string, error) {
 			return "", err
 		}
 		if err := s.Validate(v); err != nil {
-			return "", fmt.Errorf("output does not match the schema: %w", err)
+			return "", fmt.Errorf("output does not match the schema: %s", brokenRules(err))
 		}
 	}
 	return body, nil
+}
+
+// brokenRules names the schema rules that failed. The library's own message quotes
+// values and property names of the output, and these errors end up in logs.
+func brokenRules(err error) string {
+	var top *jsonschema.ValidationError
+	if !errors.As(err, &top) {
+		return "unknown rule"
+	}
+	var rules []string
+	var walk func(*jsonschema.ValidationError)
+	walk = func(e *jsonschema.ValidationError) {
+		for _, c := range e.Causes {
+			walk(c)
+		}
+		if len(e.Causes) > 0 {
+			return
+		}
+		_, at, _ := strings.Cut(e.SchemaURL, "#")
+		rule := at + "/" + strings.Join(e.ErrorKind.KeywordPath(), "/")
+		if len(rules) < 3 && !slices.Contains(rules, rule) {
+			rules = append(rules, rule)
+		}
+	}
+	walk(top)
+	return strings.Join(rules, ", ")
 }
