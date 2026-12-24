@@ -1,0 +1,63 @@
+# Which model may do which task, and how well it did in our tests.
+#
+# A pass rate is the share of benchmark runs that passed. The numbers below come from a small test:
+# 3 runs of one prompt per task, on one PC. Replace them with your own as you measure more.
+# "*" stands for every model that is not listed.
+
+tasks:
+  chat:
+    min_pass_rate: 0.3
+    output_tokens: 200
+    models:
+      gemma3:4b: 0.67      # 12 of 18 runs over all tasks
+      llama3.2:3b: 0.5     # 9 of 18
+      qwen3:4b: 0.0        # 3 of 13, and too heavy for 8 GB
+      "*": 0.4             # untested models may chat, but tested ones are preferred
+
+  embed:
+    no_cloud: true         # vectors from different models must never be mixed
+    min_pass_rate: 0.8
+    models:
+      embeddinggemma: 0.93 # right chunk in the top 5 for 14 of 15 questions
+
+  summary:
+    min_pass_rate: 0.8
+    output_tokens: 150
+    models: {gemma3:4b: 1.0, llama3.2:3b: 1.0}
+
+  flashcards:
+    min_pass_rate: 0.8
+    output_tokens: 230
+    models: {gemma3:4b: 1.0, llama3.2:3b: 0.0}
+
+  quiz:
+    min_pass_rate: 0.8
+    output_tokens: 165
+    models: {gemma3:4b: 1.0, llama3.2:3b: 0.0}
+
+  citation:
+    min_pass_rate: 0.5
+    output_tokens: 110
+    models:
+      llama3.2:3b: 1.0     # 3 of 3 cited answers, 3 of 3 "not in the material" answers
+      gemma3:4b: 0.5       # 3 of 3 cited answers, but 0 of 3 when the answer was not in the material
+
+  code:
+    cloud_only: true       # no local model passed the Python task
+
+  other:
+    min_pass_rate: 0.3
+    output_tokens: 200
+    models:
+      gemma3:4b: 0.67
+      llama3.2:3b: 0.5
+      qwen3:4b: 0.0
+      "*": 0.4
+
+# Starting values for RAM use and speed: i5-10400F, CPU only, 4096 context.
+# Each worker's real numbers replace the speeds after its first job. RAM only ever goes up from here.
+models:
+  llama3.2:3b:    {ram_mb: 2600, output_tps: 8.8, prompt_tps: 98}
+  gemma3:4b:      {ram_mb: 4468, output_tps: 7.0, prompt_tps: 77}
+  qwen3:4b:       {ram_mb: 4128, output_tps: 6.6, prompt_tps: 69}
+  embeddinggemma: {ram_mb: 1731, prompt_tps: 1130}
