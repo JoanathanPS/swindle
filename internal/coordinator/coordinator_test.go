@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"log/slog"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -600,4 +601,43 @@ func TestLearnsSpeedAndRAM(t *testing.T) {
 	if f, _ := p.st.Footprints(); f["gemma3:4b"] != 6*gb {
 		t.Fatal(f)
 	}
+}
+
+func TestLogsHoldContentOnlyInDebugMode(t *testing.T) {
+	for _, on := range []bool{false, true} {
+		cfg := fastConfig()
+		cfg.LogContent = on
+		p := newPool(t, cfg)
+		var buf syncBuffer
+		p.srv.d.mu.Lock()
+		p.srv.d.log = slog.New(slog.NewTextHandler(&buf, &slog.HandlerOptions{Level: slog.LevelDebug}))
+		p.srv.d.mu.Unlock()
+		p.worker(&fake.Worker{Name: "a", Models: []protocol.Model{gemma}, Do: fake.Answer("OUTPUTTEXT")})
+		p.want(p.submit(strings.Replace(quizJob, "hi", "PROMPTTEXT", 1)), store.Succeeded, 1)
+		if res, b := p.do("POST", "/v1/chat/completions", strings.Replace(chatBody, "hi", "LIVETEXT", 1)); res.StatusCode != 200 {
+			t.Fatal(b)
+		}
+		for _, w := range []string{"PROMPTTEXT", "LIVETEXT", "OUTPUTTEXT"} {
+			if got := strings.Contains(buf.String(), w); got != on {
+				t.Errorf("debug logging %v, but %s in the log: %v", on, w, got)
+			}
+		}
+	}
+}
+
+type syncBuffer struct {
+	mu sync.Mutex
+	b  strings.Builder
+}
+
+func (s *syncBuffer) Write(p []byte) (int, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.b.Write(p)
+}
+
+func (s *syncBuffer) String() string {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.b.String()
 }

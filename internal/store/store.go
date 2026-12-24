@@ -453,8 +453,8 @@ type Attempt struct {
 	ErrorCode    string `json:"error_code,omitempty"`
 	Error        string `json:"error,omitempty"`
 	Counted      bool   `json:"counted"`
-	StartedAt    int64  `json:"started_at"`
-	FinishedAt   int64  `json:"finished_at,omitempty"`
+	StartedAt    int64  `json:"started_at_ms"`
+	FinishedAt   int64  `json:"finished_at_ms,omitempty"`
 	TotalMS      int64  `json:"total_ms,omitempty"`
 	TTFTMS       int64  `json:"ttft_ms,omitempty"`
 	PromptTokens int    `json:"prompt_tokens,omitempty"`

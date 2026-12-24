@@ -790,7 +790,8 @@ func (d *Dispatcher) finish(j *job, status, code, msg string, output json.RawMes
 	d.log.Info("job finished", "job", j.ID, "task", j.Task, "status", status, "code", code, "served_by", j.ServedBy, "model", j.ServedModel,
 		"total_s", float64(j.FinishedAt-j.CreatedAt)/1000)
 	if d.cfg.LogContent {
-		d.log.Debug("job content", "job", j.ID, "output", string(output))
+		prompt, _ := j.req.Body(nil)
+		d.log.Debug("job content", "job", j.ID, "request", string(prompt), "output", string(output))
 	}
 	if j.sink != nil {
 		j.sink.finish(outcome{OK: status == store.Succeeded, Response: output, Code: code, Message: msg, Model: j.ServedModel, ServedBy: j.ServedBy})
