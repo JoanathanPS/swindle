@@ -1,0 +1,16 @@
+# binaries and build output
+/bin/
+/dist/
+*.exe
+# local state and secrets
+*.db
+*.db-shm
+*.db-wal
+.env
+agent.json
+/data/
+# benchmark output that has not been reviewed
+/bench/out/
+__pycache__/
+*.pyc
+*.log
