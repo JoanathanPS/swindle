@@ -1,1 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>workpool</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/admin/style.css">
+<script src="/admin/app.js" defer></script>
+</head>
+<body>
+<header>
+  <h1>workpool</h1>
+  <p id="summary"></p>
+  <button type="button" id="logout" hidden>Log out</button>
+</header>
 
+<main id="login" hidden>
+  <form id="login-form">
+    <label for="admin-key">Admin key</label>
+    <input id="admin-key" type="password" autocomplete="current-password" required aria-describedby="login-error login-help">
+    <button class="primary">Open dashboard</button>
+    <p id="login-error" class="error" role="alert"></p>
+    <p id="login-help" class="muted">It was printed when the coordinator first started. To make a new one, run <code>workpool-server admin-key reset</code>.</p>
+  </form>
+</main>
+
+<main id="app" hidden>
+  <p id="problem" class="error" role="alert"></p>
+  <section aria-labelledby="h-workers">
+    <div class="bar"><h2 id="h-workers">Workers</h2><button type="button" id="add-worker">Add worker</button></div>
+    <div id="workers"></div>
+  </section>
+  <section aria-labelledby="h-jobs">
+    <div class="bar"><h2 id="h-jobs">Jobs</h2><p id="counts" class="muted"></p></div>
+    <div class="scroll" id="jobs" tabindex="0" role="region" aria-labelledby="h-jobs"></div>
+  </section>
+  <div class="pair">
+    <section aria-labelledby="h-cloud"><div class="bar"><h2 id="h-cloud">Cloud today</h2></div><div id="cloud"></div></section>
+    <section aria-labelledby="h-keys">
+      <div class="bar"><h2 id="h-keys">API keys</h2><button type="button" id="add-key">New key</button></div>
+      <div id="keys"></div>
+    </section>
+  </div>
+</main>
+
+<dialog id="dialog" aria-labelledby="dialog-title">
+  <h1 id="dialog-title"></h1>
+  <div id="dialog-body"></div>
+  <form method="dialog" id="dialog-actions"></form>
+</dialog>
+</body>
+</html>
