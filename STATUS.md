@@ -27,7 +27,7 @@ CI runs the Go tests with the race detector on Linux, Windows and macOS, and bui
 
 ## Next
 
-1. Join the 16 GB laptop, run `bench/run.py --config workpool`, and kill its agent halfway.
+1. Join the 16 GB laptop, run `bench/run.py --config workpool`, and kill its agent halfway. Steps: [HANDOVER.md](HANDOVER.md).
 2. Add free-tier keys and run `--config cloud-only`.
 3. Tag `v0.1.0` to publish binaries.
 4. Choose a licence. Without one, others may read the code but not reuse it.
