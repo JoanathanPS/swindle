@@ -408,13 +408,13 @@ func TestRevokedWorkerIsCutOff(t *testing.T) {
 // Phase 3 acceptance: 50 mixed jobs at once, with broken output and a dying worker.
 func TestFiftyMixedJobs(t *testing.T) {
 	p := newPool(t, fastConfig())
-	var n atomic.Int32
+	var cards atomic.Int32
 	do := func(ctx context.Context, w *fake.Worker, a protocol.Assign) {
-		i := n.Add(1)
 		switch {
 		case a.Kind == protocol.KindEmbed:
 			w.Result(protocol.Result{AttemptID: a.AttemptID, OK: true, Output: json.RawMessage(`{"data":[{"embedding":[1]}]}`)})
-		case i%10 == 3:
+		// Only jobs with a schema can notice broken JSON, so count those: 1st, 11th, 21st ...
+		case strings.Contains(string(a.Request), `"json_schema"`) && cards.Add(1)%10 == 1:
 			fake.Answer(`[{"question": "broken`)(ctx, w, a)
 		default:
 			fake.Answer(goodCards)(ctx, w, a)
