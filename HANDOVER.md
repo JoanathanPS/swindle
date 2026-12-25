@@ -6,8 +6,9 @@ For whoever continues this work in a new chat or terminal **on the laptop**. Rea
 
 - The coordinator, agent, dashboard, cloud overflow, benchmark and CI are built and tested.
 - It ran with real models on one PC (8 GB RAM). 31 of 31 jobs that fit passed. See [docs/BENCHMARKS.md](docs/BENCHMARKS.md).
-- `gemma3:4b` (flashcards, quizzes) needs about 5.4 GB of free RAM and does not fit on the PC. The 16 GB laptop should manage it.
-- **Goal now:** laptop and PC work as one pool, and jobs survive when the laptop's agent is killed.
+- `gemma3:4b` (flashcards, quizzes) needs about 5.4 GB of free RAM and does not fit on the PC. The 16 GB laptop runs it.
+- **Done on 2026-12-25:** laptop and PC work as one pool, and jobs survive when the laptop's agent is killed. The steps below
+  repeat that.
 
 ## Set-up
 
@@ -61,8 +62,9 @@ workpool-agent run
 **3. First check.** Make an API key in the dashboard ("New key") and send one flashcard job. The dashboard should show it
 served by `laptop` with `gemma3:4b`.
 
-**4. PC as second worker** (over SSH, optional but needed for step 6). Start Ollama on the PC, then join it the same way with
-`--name pc` and run its agent there.
+**4. PC as second worker** (over SSH, optional but needed for step 6). Start Ollama on the PC with `OLLAMA_VULKAN=0` and
+`GGML_VK_VISIBLE_DEVICES=-1`, because its old graphics card makes it slower. Then join it the same way with `--name pc` and run its
+agent there.
 
 **5. Benchmark.** Needs Python 3.9+ and a clone of this repository on the laptop. Set `WORKPOOL_API_KEY` first.
 
@@ -88,6 +90,7 @@ Start the agent again with `workpool-agent run` and they must finish too. Every 
 | `healthz` does not answer | Is terminal 1 still open? Is port 8090 used by something else on the laptop? |
 | Worker shows "not ready" | `workpool-agent status` on that machine |
 | Job stays queued | The "Details" column in the dashboard names the reason |
+| Port 8090 is in use on the PC | Without `-t`, programs started over SSH keep running when the connection ends. Reopen only the tunnel with `ssh -N -L 8090:127.0.0.1:8090 USER@PC`, or stop the old one there |
 | Laptop goes offline | It went to sleep. The agent reconnects by itself once the tunnel is back |
 
 More in [docs/INSTALL.md](docs/INSTALL.md).

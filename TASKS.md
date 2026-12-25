@@ -13,7 +13,8 @@
 - [x] Scheduler: filters, scoring, RAM accounting
 - [x] Leases, requeue, retries, cooldown for broken workers
 - [x] Fake worker harness: slow, failing, disconnecting, silent, duplicate results
-- [ ] Test on PC + laptop, killing one mid-job
+- [x] Test on PC + laptop, killing one mid-job
+- [x] Scheduler counts the measured RAM of a loaded model when it plans to unload it
 
 ## Phase 3: async jobs
 - [x] `/v1/jobs` create, read, list, cancel
@@ -35,4 +36,4 @@
 - [x] Release builds (tag `v*` to publish) and install docs per OS
 - [ ] First tagged release
 - [ ] Optional: built-in "install as a service" command (today: documented per OS)
-- [ ] Real benchmark numbers on PC + laptop
+- [x] Real benchmark numbers on PC + laptop

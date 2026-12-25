@@ -30,7 +30,9 @@ download mark with `xattr -d com.apple.quarantine workpool-agent`, because the f
    `workpool-server serve --ram-margin-mb 500`, at the risk of the machine becoming slow.
 
 3. On small machines set `OLLAMA_CONTEXT_LENGTH=4096` for Ollama. A larger context needs more RAM.
-4. Leave Ollama on `127.0.0.1`. The agent refuses to start if other machines can reach it.
+4. An old graphics card can make Ollama much slower. If `ollama ps` shows a small GPU share, start Ollama with `OLLAMA_VULKAN=0` and
+   `GGML_VK_VISIBLE_DEVICES=-1` and compare.
+5. Leave Ollama on `127.0.0.1`. The agent refuses to start if other machines can reach it.
 
 ## Let other machines reach the coordinator
 

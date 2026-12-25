@@ -22,8 +22,8 @@ flowchart LR
 - **Quality-aware.** Tasks only go to models that passed your tests for that task.
 - **Private by default.** Prompts and answers are never logged. The cloud is off unless you add a key.
 
-Status: works in automated tests on all three systems, and on one real PC. A pool of several real machines has not been
-measured yet. Details are in [STATUS.md](STATUS.md).
+Status: works in automated tests on all three systems, and on a real pool of two Windows machines, also when one of them is
+killed in the middle of the work. Details are in [STATUS.md](STATUS.md).
 
 ## Quick start
 
