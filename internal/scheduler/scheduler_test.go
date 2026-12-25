@@ -109,6 +109,22 @@ func TestUnloadsIdleModelToMakeRoom(t *testing.T) {
 	wantNone(t, Pick(job(f, "quiz"), []Worker{w}, now, p), "needs")
 }
 
+// Measured on the 8 GB PC: it stayed idle for 5 minutes next to a full queue, because Ollama
+// reports 642 MB for embeddinggemma while its process holds 1178 MB.
+func TestUnloadCountsMeasuredRAM(t *testing.T) {
+	p, f := params(t)
+	embed := protocol.Model{Name: "embeddinggemma:latest", SizeBytes: 621 * mb, LoadedBytes: 642 * mb, Capabilities: []string{"embedding"}}
+	w := worker("pc", 3050*mb, embed, llama())
+	p.Peaks = map[string]int64{"llama3.2:3b": 2825 * mb}
+	wantNone(t, Pick(job(f, "summary"), []Worker{w}, now, p), "needs 3.8 GB")
+	p.Peaks["embeddinggemma:latest"] = 1170 * mb
+	d := Pick(job(f, "summary"), []Worker{w}, now, p)
+	want(t, d, "pc", "llama3.2:3b")
+	if len(d.Best.Unload) != 1 || d.Best.Unload[0] != "embeddinggemma:latest" {
+		t.Fatalf("unload %v", d.Best.Unload)
+	}
+}
+
 func TestReservedRAM(t *testing.T) {
 	p, f := params(t)
 	w := worker("a", 8*gb, gemma())

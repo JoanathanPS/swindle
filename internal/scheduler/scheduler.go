@@ -127,6 +127,12 @@ func (p Params) expected(w Worker, m protocol.Model, j Job, pull bool) time.Dura
 	return time.Duration(sec * float64(time.Second))
 }
 
+// held estimates the RAM that unloading a model gives back. Ollama reports only weights
+// and context, which for a small model can be half of what its process holds.
+func (p Params) held(m protocol.Model) int64 {
+	return max(m.LoadedBytes, p.Peaks[policy.Canonical(m.Name)])
+}
+
 func human(b int64) string { return fmt.Sprintf("%.1f GB", float64(b)/gb) }
 
 // fit checks RAM. It returns the models to unload first, or a reason why it cannot work.
@@ -150,9 +156,9 @@ func (p Params) fit(w Worker, m protocol.Model) (unload []string, footprint int6
 				others = append(others, o)
 			}
 		}
-		sort.Slice(others, func(i, j int) bool { return others[i].LoadedBytes > others[j].LoadedBytes })
+		sort.Slice(others, func(i, j int) bool { return p.held(others[i]) > p.held(others[j]) })
 		for _, o := range others {
-			free += o.LoadedBytes
+			free += p.held(o)
 			unload = append(unload, o.Name)
 			if free >= need {
 				return unload, footprint, ""
